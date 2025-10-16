@@ -4,6 +4,7 @@ import { Construct } from 'constructs';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as ecs_patterns from 'aws-cdk-lib/aws-ecs-patterns';
+import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 
 const path = require('path');
 
@@ -41,8 +42,9 @@ export class RepoStack extends cdk.Stack {
             cpu: 512
         });
 
+        const containerPort = 30443;
         container.addPortMappings({
-            containerPort: 3000
+            containerPort: containerPort
         });
 
         // Match the container path with the Dockerfile WORKDIR
@@ -59,6 +61,19 @@ export class RepoStack extends cdk.Stack {
             listenerPort: 80,
             publicLoadBalancer: true
         });
+
+        // // Configure the target group to use HTTPS for backend communication
+        // albfs.targetGroup.configureHealthCheck({
+        //     protocol: elbv2.Protocol.HTTPS,
+        //     port: '34430',
+        //     path: '/',
+        //     healthyHttpCodes: '200'
+        // });
+
+        // Update the target group protocol to HTTPS
+        const cfnTargetGroup = albfs.targetGroup.node.defaultChild as elbv2.CfnTargetGroup;
+        cfnTargetGroup.protocol = 'HTTPS';
+        cfnTargetGroup.port = containerPort;
 
         new cdk.CfnOutput(this, 'serviceslb', {
             value: albfs.loadBalancer.loadBalancerDnsName,

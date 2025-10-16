@@ -4,7 +4,7 @@ build:			## Build the docker image
 	docker build -t $(IMAGE_NAME) .
 
 run:			## Run the docker image
-	docker run -it --rm -p 3000:3000 -v $(PWD):/app $(IMAGE_NAME)
+	docker run -it --rm -p 30443:30443 -v $(PWD):/app $(IMAGE_NAME)
 
 usage:			## Show this help in table format
 	@echo "| Target                 | Description                                                       |"
